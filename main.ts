@@ -10,10 +10,20 @@ const LINE =
   "★☆☆☆☆ He parked me AFK in a boss arena to make instant noodles, came back to my corpse, blamed 'lag,' and left me the repair bill. The boss ate better than he did.";
 
 const outDir = process.env.OUTPUT_DIR ?? "/output";
-// Gate check (same rule as the sealed scorer): 1-199 chars, not blank.
+
+// Gate check (same rule as the sealed scorer): the entry must be a
+// single non-blank line of 1-199 characters, counted by code point so
+// the star glyphs count as one character each.
+const MIN_CHARS = 1;
+const MAX_CHARS = 199;
 const chars = [...LINE].length;
-if (chars < 1 || chars > 199 || LINE.trim().length === 0) {
-  throw new Error(`entry length ${chars} chars is outside the 1-199 gate`);
+if (LINE.trim().length === 0) {
+  throw new Error("entry is blank; expected one non-empty line");
+}
+if (chars < MIN_CHARS || chars > MAX_CHARS) {
+  throw new Error(
+    `entry is ${chars} chars; expected between ${MIN_CHARS} and ${MAX_CHARS} chars`,
+  );
 }
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), LINE, "utf8");
